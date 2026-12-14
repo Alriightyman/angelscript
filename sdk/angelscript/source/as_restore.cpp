@@ -1008,9 +1008,12 @@ void asCReader::ReadUsedFunctions()
 						for (asUINT i = 0; i < func.objectType->methods.GetLength(); i++)
 						{
 							asCScriptFunction* f = engine->scriptFunctions[func.objectType->methods[i]];
+							// Game Engine patch: don't compare nameSpace here. Methods are registered with the global
+							// namespace (RegisterObjectMethod passes none), but ReadFunctionSignature sets the read
+							// method's nameSpace to its object type's, so template methods on namespaced types
+							// (e.g. GameEngine::GameObject::TemplateFunction<T>) never matched. The object type scopes it.
 							if (f->name == func.name &&
-								f->nameSpace == func.nameSpace &&
-								f->IsReadOnly() == func.IsReadOnly() && 
+								f->IsReadOnly() == func.IsReadOnly() &&
 								f->parameterTypes.GetLength() == func.parameterTypes.GetLength() &&
 								f->templateSubTypes.GetLength() == func.templateSubTypes.GetLength())
 							{
